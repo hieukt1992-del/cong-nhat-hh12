@@ -413,7 +413,7 @@ function shell(inner){
   $('#out')&&($('#out').onclick=()=>api.logout());
   $('#adm')&&($('#adm').onclick=()=>api.login().catch(e=>toast('Không đăng nhập được: '+(e.message||e),'bad')));
 }
-const APP_VER='2026-11-25k';
+const APP_VER='2026-12-01a';
 (async()=>{ try{ const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(); const v=(t.match(/APP_VER='([^']+)'/)||[])[1];
   if(v && v!==APP_VER && !S.dirty) location.replace(location.pathname+'?v='+v+location.hash); }catch(e){} })();
 function route(){
@@ -485,7 +485,7 @@ function caCard(c,idx){
     <div class="rows">${ca.rows.map((r,i)=>rowHtml(c.k,i,r,ro)).join('') || `<div class="muted">Chưa có. Bấm "+ Thêm việc" bên dưới.</div>`}</div>
     ${ro?'':`<button class="btn addrow" data-add="${c.k}">+ Thêm việc</button>`}
     <div class="sec">2. Ảnh công nhật ${phs.length?`<span class="badge ok">${phs.length} ảnh</span>`:(sm.sl?'<span class="badge warn">Chưa có ảnh</span>':'')}</div>
-    ${ro?'':`<label class="btn blue shoot">Chụp ảnh ca ${c.n}<input type="file" accept="image/*" capture="environment" multiple data-up="${c.k}"></label>`}
+    ${ro?'':`<label class="btn blue shoot">Chụp / chọn ảnh ca ${c.n}<input type="file" accept="image/*" multiple data-up="${c.k}"></label>`}
     ${phs.length?`<div class="photos">${phs.map(p=>`<div class="ph"><img src="${p.data}" data-zoom alt="Ảnh ${c.n}">${p.takenDate&&p.takenDate!==S.date?'<span class="w">Ảnh ngày '+vn(p.takenDate).slice(0,5)+'</span>':''}${ro||!(can.admin()||p.byId===S.user.email)?'':`<button data-delph="${p.id}" aria-label="Xoá ảnh">×</button>`}</div>`).join('')}</div>`:''}
   </section>`;
 }
@@ -831,9 +831,7 @@ async function upload(input){
   if(!files.length) return;
   const have=S.photos.filter(p=>p.ca===k).length;
   if(have+files.length>8){ toast('Tối đa 8 ảnh mỗi ca.','warn'); return; }
-  const old=files.filter(f=>ymd(new Date(f.lastModified||Date.now()))!==S.date);
-  if(old.length){ toast(`Có ${old.length} ảnh chụp từ ngày khác — không dùng ảnh cũ, chụp mới tại công trường.`,'bad'); if(old.length===files.length) return; }
-  const ok=files.filter(f=>!old.includes(f));
+  const ok=files;   // nhận mọi ảnh gửi lên (chụp mới hoặc chọn từ thư viện, ảnh ngày nào cũng được)
   toast(`Đang tải ${ok.length} ảnh…`);
   try{
     for(const f of ok){
@@ -904,7 +902,7 @@ function viewPhanCong(){
 function viewAnh(){
   shell(`<div class="eyebrow">Công nhật · ${PROJECT}</div><h1>Ảnh công nhật</h1>${dateBar()}
     ${CAS.map(c=>{ const ps=S.photos.filter(p=>p.ca===c.k); return `<section class="card"><div class="cahd"><h2>${c.n}</h2><span class="badge ${ps.length?'ok':'warn'}">${ps.length} ảnh</span></div>
-      ${ps.length?`<div class="gal">${ps.map(p=>`<figure><img src="${p.data}" data-zoom alt="Ảnh ${c.n}"><figcaption>${esc(p.by)} · ${new Date(p.takenAt||p.at).toLocaleString('vi-VN')}${p.takenDate&&p.takenDate!==S.date?' · <b style="color:var(--warn)">ảnh khác ngày</b>':''}</figcaption></figure>`).join('')}</div>`:(S.day.photos?.[c.k]>0?`<div class="muted">Đã có ${S.day.photos[c.k]} ảnh — ảnh ngày cũ đã tự xoá theo cài đặt.</div>`:'<div class="muted">Chưa có ảnh.</div>')}</section>`; }).join('')}`);
+      ${ps.length?`<div class="gal">${ps.map(p=>`<figure><img src="${p.data}" data-zoom alt="Ảnh ${c.n}"><figcaption>${esc(p.by)} · ${new Date(p.takenAt||p.at).toLocaleString('vi-VN')}</figcaption></figure>`).join('')}</div>`:(S.day.photos?.[c.k]>0?`<div class="muted">Đã có ${S.day.photos[c.k]} ảnh — ảnh ngày cũ đã tự xoá theo cài đặt.</div>`:'<div class="muted">Chưa có ảnh.</div>')}</section>`; }).join('')}`);
   bindDateBar(viewAnh);
   $('main').onclick=e=>{ if(e.target.hasAttribute('data-zoom')) zoom(e.target.src); };
 }
